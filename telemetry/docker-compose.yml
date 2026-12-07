@@ -18,6 +18,7 @@ services:
       - homeserver
     profiles:
       - telemetry
+      - agenttools
     depends_on:
       - loki
       - tempo
@@ -46,6 +47,7 @@ services:
       - homeserver
     profiles:
       - telemetry
+      - agenttools
     restart: unless-stopped
 
   # Loki - Log aggregation
@@ -64,6 +66,7 @@ services:
       - homeserver
     profiles:
       - telemetry
+      - agenttools
     restart: unless-stopped
 
   # Tempo - Distributed tracing
@@ -84,6 +87,7 @@ services:
       - homeserver
     profiles:
       - telemetry
+      - agenttools
     restart: unless-stopped
 
   # Prometheus - Metrics collection and storage
@@ -105,6 +109,7 @@ services:
       - homeserver
     profiles:
       - telemetry
+      - agenttools
     restart: unless-stopped
 
   # Pyroscope - Continuous profiling
@@ -121,6 +126,7 @@ services:
       - homeserver
     profiles:
       - telemetry
+      - agenttools
     restart: unless-stopped
 
   gpu_telemetry:
@@ -140,5 +146,6 @@ services:
               capabilities: [gpu]
     profiles:
       - telemetry
+      - agenttools
     networks: 
       - homeserver

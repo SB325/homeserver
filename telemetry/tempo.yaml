@@ -28,6 +28,9 @@ metrics_generator:
     remote_write:
       - url: http://prometheus:9090/api/v1/write
         send_exemplars: true
+  processor:
+    local_blocks:
+      flush_to_storage: true
 
 storage:
   trace:
@@ -40,6 +43,4 @@ storage:
 overrides:
   defaults:
     metrics_generator:
-      processors: [service-graphs, span-metrics]
-
-# search_enabled: true
+      processors: [service-graphs, span-metrics, local-blocks]

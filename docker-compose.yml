@@ -3,7 +3,7 @@ include:
   - kafka/docker-compose.yml
   - apps/Market_Reader/docker-compose.yml
   - path: apps/Agentic_Baseline/docker-compose.yml
-  - minio/minio-compose.yaml
+  # - minio/minio-compose.yaml
   - milvus/docker-compose.yml
   - neo4j/docker-compose.yml
   - telemetry/docker-compose.yml
@@ -29,11 +29,13 @@ services:
       - POSTGRES_PASSWORD=${PG_PASS}
       - POSTGRES_DB=${DEF_DB_NAME}
       - PGDATA=/data/postgres
-    # /mnt/bulkStorage is the 4TB hard disk mount
+    # /mnt/nvme is the 1TB hard disk mount
     volumes:
       - ${PG_STORAGE}:/data/postgres
       - ${SQL_FILE_DIR}:/home
     restart: unless-stopped
+    profiles:
+      - database
     networks:
       - homeserver
     ports:
@@ -53,6 +55,8 @@ services:
       - "${PGADMIN_PORT}:80"
     networks:
      - homeserver
+    profiles:
+      - database
     depends_on:
      - postgres
     container_name: pgadmin
@@ -141,20 +145,6 @@ services:
       - seccomp:unconfined
     networks:
      - homeserver
-    profiles:
-      - main
-      - telemetry
-      - cicd
-      - graph
-    depends_on:
-      - pgadmin
-      - grafana
-      # - virtuoso
-      # - registry-ui
-      # - milvusui
-      # - open-webui
-      # - neo4j
-      # - minio
     container_name: proxy_home
 
 networks:

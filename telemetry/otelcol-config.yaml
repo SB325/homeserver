@@ -32,6 +32,16 @@ receivers:
               regex: 'DCGM_FI_DEV_.*'
               # regex: 'DCGM_FI_DEV_GPU_UTIL|DCGM_FI_DEV_MEM_CLOCK|DCGM_FI_DEV_SM_CLOCK|DCGM_FI_DEV_FB_USED|DCGM_FI_DEV_FB_FREE|DCGM_FI_DEV_FB_TOTAL'
               action: keep
+  prometheus/vllm:
+    config:
+      scrape_configs:
+        - job_name: "vllm"
+          scrape_interval: 5s
+          metrics_path: /metrics
+          static_configs:
+            # Use container/service hostname (e.g., vllm:8000) if in the same Docker/K3s network,
+            # or host.docker.internal / host IP if scraping across boundaries.
+            - targets: ["vllm:8002"]
 
 processors:
   batch:
@@ -48,8 +58,10 @@ exporters:
   #     insecure: true
   otlp:
     endpoint: http://dgcm-exporter:9400
+    tls:
+      insecure: true
   otlphttp/traces:
-    endpoint: http://tempo:3200
+    endpoint: http://tempo:4318
     tls:
       insecure: true
   otlphttp/logs:
@@ -73,12 +85,12 @@ exporters:
 service:
   telemetry:
     logs:
-      level: "debug"
+      level: "info"
   pipelines:
     metrics:
-      receivers: [otlp, hostmetrics, prometheus/collector]
+      receivers: [otlp, hostmetrics, prometheus/collector, prometheus/vllm]
       processors: [batch]
-      exporters: [prometheusremotewrite, debug/metrics, otlp]
+      exporters: [prometheusremotewrite, debug/metrics]
     traces:
       receivers: [otlp]
       processors: [batch]

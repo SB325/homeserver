@@ -22,8 +22,8 @@ services:
       - "${UI_PORT}:${UI_PORT}"  # Browser UI
       - "${BOLT_PORT}:${BOLT_PORT}"  # Bolt API port
     restart: unless-stopped
+    profiles:
+      - database
     networks:
       - homeserver
-    profiles:
-      - llm
     container_name: neo4j

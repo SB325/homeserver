@@ -25,18 +25,21 @@ services:
       - "0.0.0.0"
       - "--port"
       - "8009"
+    depends_on:
+      vllm:
+        condition: service_healthy
     volumes:
       - ${KEV_MODEL_STORAGE}/models:/models
-    # deploy:
-    #   resources:
-    #     reservations:
-    #       devices:
-    #         - driver: nvidia
-    #           device_ids: ["0"]
-    #           capabilities: [gpu]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
     shm_size: "2g"
     profiles:
-      - agenttools
+      - llm
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8009/v1/models || exit 1"]
       interval: 30s
